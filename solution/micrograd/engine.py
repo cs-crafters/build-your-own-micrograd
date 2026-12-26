@@ -1,7 +1,6 @@
 # Stages 03-09, 12 — the Value class. Start at stages/03-value-forward.md
 import math
 
-
 class Value:
     """
     Value(data, _children=(), _op='', label='')	constructor
@@ -90,6 +89,16 @@ class Value:
             self.grad += (1 - data**2) * res.grad
 
         res._backward = backward
+        return res
+
+    def relu(self):
+        data = max(0, self.data)
+        res = Value(data, (self,), "relu")
+
+        def backwards():
+            self.grad += (1 if data > 0 else 0) * res.grad
+
+        res._backward = backwards
         return res
 
     def exp(self):
