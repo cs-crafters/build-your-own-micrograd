@@ -148,15 +148,17 @@
   const statusOf = (num) => num < app.state.stage ? 'done' : num === app.state.stage ? 'current' : 'locked';
   const currentNum = () => Math.min(app.state.stage, app.stages.length);
 
-  async function stageMd(stage) {
-    if (!app.cache.has(stage.slug)) {
-      app.cache.set(stage.slug, fetch(`stages/${stage.slug}.md`, { cache: 'no-store' }).then((r) => {
-        if (!r.ok) throw new Error(`stages/${stage.slug}.md: ${r.status}`);
+  function loadMd(path) {
+    if (!app.cache.has(path)) {
+      app.cache.set(path, fetch(path, { cache: 'no-store' }).then((r) => {
+        if (!r.ok) throw new Error(`${path}: ${r.status}`);
         return r.text();
       }));
     }
-    return app.cache.get(stage.slug);
+    return app.cache.get(path);
   }
+
+  const stageMd = (stage) => loadMd(`stages/${stage.slug}.md`);
 
   // ---------- sidebar ----------
   function renderSidebar(activeNum) {
@@ -483,8 +485,31 @@
   // ---------- stage 00: the landing page ----------
   const START = { num: 0, title: 'Get started' };
 
+  // The setup steps live in the README's "How it works" section, so GitHub and this page show the same thing.
+  async function setupMd(owner) {
+    const section = (await loadMd('README.md')).split(/^## How it works\s*$/m)[1]?.split(/^(?:## |---)/m)[0];
+    if (!section) throw new Error('README.md has no "How it works" section');
+    return owner === UPSTREAM.owner ? section : section.replaceAll('<you>', owner);
+  }
+
+  async function renderSetup(seq, owner) {
+    let md;
+    try {
+      md = await setupMd(owner);
+    } catch (e) {
+      md = `See the [README](https://github.com/${UPSTREAM.owner}/${UPSTREAM.repo}#how-it-works). (${e.message})`;
+    }
+    const body = $('#setup');
+    if (seq !== renderSeq || !body) return;
+    body.innerHTML = mdToHtml(md);
+    // Code blocks become one copyable command per line.
+    body.querySelectorAll('pre > code').forEach((el) => {
+      el.parentElement.outerHTML = el.textContent.trim().split('\n').map(cmd).join('');
+    });
+  }
+
   function renderStart() {
-    ++renderSeq;
+    const seq = ++renderSeq;
     renderSidebar(0);
     $('#topbar-title').textContent = 'Get started';
     const { owner, repo } = githubRepo() || UPSTREAM;
@@ -509,27 +534,12 @@
       </section>
 
       <section class="card">
-        <div class="card-head"><span class="icon violet">${ICONS.play}</span>How each stage works</div>
-        <div class="card-body"><ul class="how">
-          <li><span class="icon violet">${ICONS.play}</span><div><strong>Watch</strong><p>Karpathy builds it in the lecture.</p></div></li>
-          <li><span class="icon blue">${ICONS.code}</span><div><strong>Build</strong><p>You write it yourself.</p></div></li>
-          <li><span class="icon green">${ICONS.flask}</span><div><strong>Test</strong><p><code>./grad test</code> unlocks the next stage.</p></div></li>
-        </ul></div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><span class="icon blue">${ICONS.terminal}</span>Do it yourself</div>
-        <div class="card-body"><ol class="steps">
-          <li><div class="step-body"><p><strong>Fork it.</strong> Your fork gets your own progress page.</p>
-            <a class="btn ghost" href="${url}/fork" target="_blank" rel="noopener">${ICONS.github}Fork on GitHub</a></div></li>
-          <li><div class="step-body"><p><strong>Clone it.</strong> Put your GitHub username in place of <code>&lt;you&gt;</code>.</p>
-            ${cmd(`git clone https://github.com/<you>/${repo}.git && cd ${repo}`)}</div></li>
-          <li><div class="step-body"><p><strong>Test it.</strong> Stage 01 fails until you write it.</p>
-            ${cmd('pip install pytest && ./grad test')}</div></li>
-        </ol></div>
+        <div class="card-head"><span class="icon blue">${ICONS.terminal}</span>Local setup</div>
+        <div class="card-body md" id="setup"></div>
       </section>
       ${pager(0)}`;
     animate(content);
+    renderSetup(seq, owner);
   }
 
   // ---------- certificate: what a finished fork shows at its front door ----------

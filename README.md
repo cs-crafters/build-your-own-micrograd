@@ -36,19 +36,27 @@ must match.
 
 ## How it works
 
-**01 · Start the challenge.** [Fork this repo](https://github.com/cs-crafters/build-your-own-micrograd/fork),
-turn on GitHub Pages (Settings → Pages → branch `main`, folder `/`), and clone your fork.
-Then `pip install -r requirements.txt` (just pytest).
+1. **Fork** [this repo](https://github.com/cs-crafters/build-your-own-micrograd/fork) and turn
+   on GitHub Pages (Settings → Pages → branch `main`, folder `/`). Your fork gets its own
+   progress page.
 
-**02 · Watch and write code.** Each stage gives you a segment of the video and one piece to
-build. Read it on `https://<you>.github.io/build-your-own-micrograd/`, or run `./grad show`.
+2. **Clone** your fork:
 
-**03 · Run the tests.** One command checks your code and unlocks the next stage:
+   ```sh
+   git clone https://github.com/<you>/build-your-own-micrograd.git
+   cd build-your-own-micrograd
+   ```
 
-```sh
-./grad test     # check your code
-./grad submit   # test, commit and push
-```
+3. **Run the tests.** Stage 01 fails until you write it:
+
+   ```sh
+   pip install -r requirements.txt
+   ./grad test
+   ```
+
+4. **Build.** Each stage gives you a segment of the video and one piece to write. Read it at
+   `https://<you>.github.io/build-your-own-micrograd/` or with `./grad show`. Once the tests
+   pass, `./grad submit` commits, pushes and unlocks the next stage.
 
 Finish stage 13 and your page becomes a certificate you can share.
 
