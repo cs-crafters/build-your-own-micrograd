@@ -4,7 +4,7 @@ Learn how neural networks learn: derivatives, autograd, backpropagation and trai
 
 **13 stages · Python**
 
-**[Start building →](https://github.com/cs-crafters/build-your-own-micrograd/fork)**
+**[Start building →](https://cs-crafters.github.io/build-your-own-micrograd/)**
 
 ## What you'll build
 
